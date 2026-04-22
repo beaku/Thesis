@@ -1,0 +1,22 @@
+name: thesis
+channels:
+  - pytorch
+  - nvidia
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pytorch
+  - torchvision
+  - pytorch-cuda=12.4
+  - pip:
+    - opencv-python
+    - ultralytics
+    - easyocr
+    - python-dotenv
+    - beautifulsoup4
+    - requests
+    - transformers
+    - accelerate
+    - qwen-vl-utils
+    - flash-attn --no-build-isolation
