@@ -1,5 +1,5 @@
 import torch
-from transformers import Qwen2VLForConditionalGeneration, AutoProcessor
+from transformers import Qwen2VLForConditionalGeneration, AutoProcessor, BitsAndBytesConfig
 from qwen_vl_utils import process_vision_info
 import json
 import re
@@ -12,12 +12,21 @@ from dotenv import load_dotenv
 import json
 
 # 1. Load the FULL PRECISION model across all 4 GPUs
-print("Loading Qwen2-VL-72B in native bfloat16 across 4x A100s...")
+# Create the 4-bit configuration
+quantization_config = BitsAndBytesConfig(
+    load_in_4bit=True,
+    bnb_4bit_compute_dtype=torch.bfloat16,
+    bnb_4bit_use_double_quant=True,
+    bnb_4bit_quant_type="nf4"
+)
+
+# Load the model with the config
 model = Qwen2VLForConditionalGeneration.from_pretrained(
     "Qwen/Qwen2-VL-72B-Instruct",
-    torch_dtype=torch.bfloat16, # Optimized for A100 Tensor Cores
-    device_map="auto" # Automatically splits the model across GPUs 0, 1, 2, and 3
+    device_map="auto",
+    quantization_config=quantization_config
 )
+
 processor = AutoProcessor.from_pretrained("Qwen/Qwen2-VL-72B-Instruct")
 # 1. Load Configuration
 print("Loading configuration from .env...")
@@ -182,10 +191,11 @@ def calculate_spatial_mappings(txt_data, obj_data):
             
     return mappings
 
-def analyze_with_llm(annotated_img_path, txt_data, spatial_mappings):
-    """Uses a Two-Pass method to prevent Text Override hallucination."""
+# Add 'original_img_path' to the arguments
+def analyze_with_llm(original_img_path, annotated_img_path, txt_data, spatial_mappings):
+    """Uses a Two-Pass method to prevent Text Override and Annotation Hallucination."""
     
-    print("\nPass 1: Forcing Qwen to look at the visual scene...")
+    print("\nPass 1: Forcing Qwen to look at the raw visual scene...")
     
     # --- PASS 1: Pure Visual Description ---
     pass_1_prompt = """
@@ -198,7 +208,8 @@ def analyze_with_llm(annotated_img_path, txt_data, spatial_mappings):
         {
             "role": "user",
             "content": [
-                {"type": "image", "image": annotated_img_path},
+                # PASS 1 GETS THE CLEAN IMAGE
+                {"type": "image", "image": original_img_path, "max_pixels": 1000000},
                 {"type": "text", "text": pass_1_prompt},
             ],
         }
@@ -228,11 +239,13 @@ def analyze_with_llm(annotated_img_path, txt_data, spatial_mappings):
     pass_2_prompt = f"""
     You are an AI analyzing the analogical reasoning in an internet meme.
     
-    1. VISUAL CONTEXT: {visual_description}
+    1. RAW VISUAL CONTEXT: {visual_description}
     2. TEXTUAL CONTEXT: {text_context}
     3. STRUCTURAL MAPPINGS: {mapping_context}
     
-    Task 1: Explain the structural analogy. How does the visual relationship map to the text labels?
+    CRITICAL INSTRUCTION: The text labels provided are METAPHORICAL. The people are NOT literally holding or making the items mentioned in the text. Use the 'RAW VISUAL CONTEXT' to understand the physical reality of the scene.
+    
+    Task 1: Explain the structural analogy. How does the visual relationship (who is looking at whom) map to the text labels?
     Task 2: Explain the humor or irony.
     
     You MUST return ONLY valid JSON matching this exact structure:
@@ -246,7 +259,8 @@ def analyze_with_llm(annotated_img_path, txt_data, spatial_mappings):
         {
             "role": "user",
             "content": [
-                {"type": "image", "image": annotated_img_path},
+                # PASS 2 GETS THE ANNOTATED IMAGE
+                {"type": "image", "image": annotated_img_path, "max_pixels": 1000000},
                 {"type": "text", "text": pass_2_prompt},
             ],
         }
@@ -286,7 +300,7 @@ if __name__ == "__main__":
         spatial_mappings = calculate_spatial_mappings(txt_data, obj_data)
         
         print("\nRunning Qwen Baseline Analysis...")
-        result_json = analyze_with_llm(annotated_path, txt_data, spatial_mappings)
+        result_json = analyze_with_llm(full_target_path, annotated_path, txt_data, spatial_mappings)
         
         print("\n--- Final Output ---")
         print(json.dumps(spatial_mappings, indent=2))
