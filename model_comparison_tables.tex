@@ -1,0 +1,88 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{rotating}
+\usepackage[table]{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{caption}
+\definecolor{ForestGreen}{RGB}{34,139,34}
+\definecolor{BrickRed}{RGB}{178,34,34}
+\begin{document}
+
+\begin{table}[ht]
+\centering
+\caption{Rule-based evaluation scores across all models and KR conditions (262 images each).
+  \textit{Overall} = avg overall mapping score (1--5);
+  \textit{Rel.\ Score} = avg relationship phrase quality (1--5);
+  \textit{Cat.\ Acc.} = category classification accuracy (\%);
+  \textit{Maps/Img} = avg number of mappings per image.
+  Bold indicates the best score in each column.}
+\label{tab:model_comparison}
+\small
+\begin{tabular}{llcccc}
+\toprule
+\textbf{Model} & \textbf{KR} & \textbf{Overall} & \textbf{Rel.\ Score} & \textbf{Cat.\ Acc.\ (\%)} & \textbf{Maps/Img} \\
+\midrule
+Qwen2 & Baseline & 3.59 & 3.00 & 73.91 & 2.97 \\
+Qwen2 & COMET & 3.72 & 3.03 & 74.92 & 2.96 \\
+\addlinespace[3pt]
+Qwen3 & Baseline & 3.51 & 2.85 & 73.58 & 2.86 \\
+Qwen3 & COMET & 3.55 & 2.83 & 73.18 & 2.89 \\
+\addlinespace[3pt]
+Pixtral & Baseline & 3.52 & 2.85 & 74.78 & 2.66 \\
+Pixtral & COMET & 3.45 & 2.79 & 73.25 & 2.73 \\
+\addlinespace[3pt]
+Maverick & Baseline & \textbf{3.96} & \textbf{3.05} & 84.59 & \textbf{3.18} \\
+Maverick & COMET & 3.76 & 3.04 & \textbf{87.17} & 3.07 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\bigskip
+
+\begin{table}[ht]
+\centering
+\caption{COMET vs.\ Baseline delta ($\Delta = \text{COMET} - \text{Baseline}$).
+  \textcolor{ForestGreen}{Green} = improvement; \textcolor{BrickRed}{red} = regression.}
+\label{tab:comet_delta}
+\small
+\begin{tabular}{lccc}
+\toprule
+\textbf{Model} & \textbf{$\Delta$ Overall} & \textbf{$\Delta$ Rel.\ Score} & \textbf{$\Delta$ Cat.\ Acc.\ (\%)} \\
+\midrule
+Qwen2 & \textcolor{ForestGreen}{+0.13} & \textcolor{ForestGreen}{+0.03} & \textcolor{ForestGreen}{+1.0} \\
+Qwen3 & \textcolor{ForestGreen}{+0.04} & \textcolor{BrickRed}{-0.01} & \textcolor{BrickRed}{-0.4} \\
+Pixtral & \textcolor{BrickRed}{-0.06} & \textcolor{BrickRed}{-0.05} & \textcolor{BrickRed}{-1.5} \\
+Maverick & \textcolor{BrickRed}{-0.21} & -0.00 & \textcolor{ForestGreen}{+2.6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\newpage
+
+\begin{table}[ht]
+\centering
+\caption{Avg overall mapping score (1--5) per meme category and model. Bold = best score per column.}
+\label{tab:category_comparison}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccccc}
+\toprule
+\textbf{Model} & \textbf{KR} & \rotatebox{60}{\textbf{Always Has Been}} & \rotatebox{60}{\textbf{Distracted BF}} & \rotatebox{60}{\textbf{Epic Handshake}} & \rotatebox{60}{\textbf{Gru's Plan}} & \rotatebox{60}{\textbf{Is This a Pigeon}} & \rotatebox{60}{\textbf{Left Exit 12}} & \rotatebox{60}{\textbf{Running Away Balloon}} & \rotatebox{60}{\textbf{Woman Yelling at Cat}} \\
+\midrule
+Qwen2 & Baseline & 3.00 & \textbf{4.41} & 3.80 & \textbf{4.35} & 4.19 & 2.59 & 2.85 & 3.15 \\
+Qwen2 & COMET & 3.05 & 4.31 & 3.92 & 4.25 & 4.14 & 2.97 & 3.45 & 3.36 \\
+\addlinespace[3pt]
+Qwen3 & Baseline & 2.65 & 4.29 & 3.98 & 3.50 & 3.93 & \textbf{3.46} & 1.70 & 3.15 \\
+Qwen3 & COMET & 2.65 & 4.36 & 4.05 & 3.70 & 4.05 & 3.33 & 1.90 & 3.05 \\
+\addlinespace[3pt]
+Pixtral & Baseline & 3.70 & 4.14 & 4.00 & 3.80 & 3.52 & 2.67 & 2.15 & 3.64 \\
+Pixtral & COMET & 3.80 & 3.90 & 3.67 & 3.90 & 3.79 & 2.64 & 1.80 & 3.62 \\
+\addlinespace[3pt]
+Maverick & Baseline & 4.35 & 4.19 & \textbf{4.17} & 3.25 & \textbf{4.29} & 3.28 & \textbf{4.50} & \textbf{3.72} \\
+Maverick & COMET & \textbf{4.50} & 4.24 & 4.03 & 2.70 & 3.88 & 3.13 & 3.75 & 3.62 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\end{document}

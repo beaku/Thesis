@@ -37,6 +37,7 @@ ANNOTATED_DIR = os.getenv("DATASET_ANNOTATED_DIR", "dataset/annotated_images")
 YOLO_MODEL_VER = os.getenv("YOLO_MODEL_VERSION", "yolov8n.pt")
 YOLO_CONF_THRESH = float(os.getenv("YOLO_CONFIDENCE_THRESHOLD", "0.4"))
 OCR_PROB_THRESH = float(os.getenv("OCR_PROBABILITY_THRESHOLD", "0.3"))
+DATASET_ROOT = RAW_DIR
 
 MAX_TOKENS = int(os.getenv("QWEN_MAX_TOKENS", "512"))
 
@@ -120,7 +121,7 @@ def merge_text_boxes(ocr_results, prob_thresh):
 
 def process_meme(image_name):
     """Runs YOLO and EasyOCR, draws bounding boxes, and saves the annotated image."""
-    input_path = os.path.join(RAW_DIR, image_name)
+    input_path = image_name
     output_path = os.path.join(ANNOTATED_DIR, f"annotated_{image_name}")
 
     img = cv2.imread(input_path)
